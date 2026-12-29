@@ -49,6 +49,11 @@ assert.doesNotMatch(migrationSource, /raw_token|invite_token_hash.*v_token/s, "m
 
 assert.match(clientSource, /PENDING_COURSE_INTENT_KEY = "reiki-yggdrasil-pending-course-intent"/);
 assert.match(profileLiteSource, /storePendingCourseIntent[\s\S]*claimCourseInvite[\s\S]*cleanupCourseClaimFromUrl/, "Profile Lite should persist claim intent, claim after auth, and clean the URL");
+assert.match(profileLiteSource, /const claimed = await claimCourseInvite\(token, session\);[\s\S]*if \(!claimed\?\.id \|\| claimed\.status !== "claimed" \|\| !claimed\.course_id[\s\S]*throw new Error\([\s\S]*clearPendingCourseIntent\(\)/, "Do not discard the invite before a positive claim receipt");
+assert.match(profileLiteSource, /setCourseAccessRevision\(\(current\) => current \+ 1\);/, "A successful invite must invalidate reads made before the grant");
+assert.match(profileLiteSource, /\[courseIntent\.course, courseAccessRevision, profile\?\.id, session\]/);
+assert.match(profileLiteSource, /\[courseIntent\.step, courseAccessRevision, profile\?\.id, selectedCourseId, session\]/);
+assert.match(profileLiteSource, /\[courseAccessRevision, profile\?\.id, selectedCourseId, selectedStepId, session\]/);
 assert.match(adminSource, /Создать invite link/);
 assert.match(adminSource, /buildCourseInviteLink/);
 
