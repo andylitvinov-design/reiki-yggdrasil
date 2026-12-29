@@ -68,7 +68,6 @@ export default function ProfileLiteServicesModule({
   onServiceSelect,
   onStatusChange,
   clientDirectory = [],
-  selectedClient = null,
   selectedClientKey = "",
   onClientSelect = () => {},
   serviceActionStatus = "idle",
@@ -100,9 +99,11 @@ export default function ProfileLiteServicesModule({
   ];
   const hasClients = clientDirectory.length > 0;
   const isAllClientsSelected = !selectedClientKey;
-  const effectiveSelectedClient = isAllClientsSelected ? null : selectedClient || clientDirectory[0] || null;
-  const selectedClientDisplayName = effectiveSelectedClient ? getClientDisplayName(effectiveSelectedClient) : "Все клиенты";
-  const visibleClients = effectiveSelectedClient ? [effectiveSelectedClient] : clientDirectory;
+  // An expired selection must never display a different client's private materials.
+  const effectiveSelectedClient = isAllClientsSelected ? null : clientDirectory.find((client) => client.key === selectedClientKey) || null;
+  const missingSelectedClient = !isAllClientsSelected && !effectiveSelectedClient;
+  const selectedClientDisplayName = effectiveSelectedClient ? getClientDisplayName(effectiveSelectedClient) : isAllClientsSelected ? "Все клиенты" : "Выберите клиента";
+  const visibleClients = isAllClientsSelected ? clientDirectory : effectiveSelectedClient ? [effectiveSelectedClient] : [];
   const selectedClientOrders = visibleClients.flatMap((client) =>
     (client.orders || []).map((item) => ({ ...item, __clientName: getClientDisplayName(client) }))
   );
@@ -349,6 +350,7 @@ export default function ProfileLiteServicesModule({
             )}
           </div>
 
+          {missingSelectedClient && <div className="cabinetNotice compactNotice">Выбранный клиент больше не найден. Выберите клиента заново.</div>}
           {clientInviteOpen && renderClientInviteForm("profileLiteClientInviteDrawer")}
 
           <div className="profileLiteClientSummaryGrid" aria-label="Сводка клиента">
