@@ -141,6 +141,14 @@ When giving the user a terminal prompt for this repo:
 - If unintended files are changed, stop and ask before committing or pushing.
 - Every terminal prompt must be complete and copy-pasteable, including branch creation/reset, checks, build/test commands, commit, and push.
 
+## Agent Output Discipline
+
+Be brief in communication, complete in verification: report facts, changes, checks, evidence,
+risks and the next action. Preserve every original requirement, edge case, exclusion and
+verification row. Never replace verification with a summary or claim success while any required
+item is `PARTIAL`, `FAIL` or `NOT VERIFIED`. Follow the compact reporting format and
+Final Result Verification Gate in the delivery-loop docs.
+
 ## Verification
 
 Preferred install:

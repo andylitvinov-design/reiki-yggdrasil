@@ -53,6 +53,13 @@ UI POLISH / FEEL-BETTER PASS
 
 Never touch secrets, env values, billing, production data, auth/OAuth/security rules, or finance formulas unless the user explicitly requests that scope.
 
+## Compact reporting
+
+Use Done, Changed, Checked, Evidence, Risks and Next. Keep mandatory exact status,
+design, auth-boundary and cost-control evidence where applicable. Do not compress the original
+request contract, acceptance criteria or verification rows; report every failed or unverified item
+and the exact blocker. Compact formatting does not alter merge, release or safety requirements.
+
 ## Escalation to /delivery-big
 
 If the prompt or source issue has more than 3 independent requirements, touches

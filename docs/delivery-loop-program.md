@@ -77,6 +77,19 @@ gap is found, repair and rerun the gate. After 2 failed gate repair attempts,
 stop with `STATUS: BLOCKED` and report the remaining gap, reason, next
 file/function to inspect, and any required user action.
 
+## Compact Communication, Full Verification
+
+Keep human communication compact; preserve the full Original Request Contract and evidence.
+Use short factual progress updates, PR summaries and final reports. Avoid repeated status narration,
+filler, and unsupported “should work” claims.
+
+Never omit requirements, edge cases, acceptance criteria, exclusions, failed checks, blockers,
+safety risks or evidence. Every verification row and machine-readable status must remain complete.
+Compact reporting cannot replace verification or relax the Final Result Verification Gate.
+
+Use the six-part human report in the technical details; retain all mandatory status, design,
+auth-boundary and cost-control evidence where applicable.
+
 ---
 
 ## SPIRAL VALIDATOR-CRITIC LOOP
@@ -1086,7 +1099,10 @@ Allowed only when a real external blocker prevents completion, such as:
 
 ## 30. Final Report Format
 
-The agent must always end exactly with:
+Keep the complete evidence record with the fields below. The user-facing final report may
+refer to that record or PR instead of repeating every field, following the compact reporting format.
+Always state the exact final status and any unresolved requirement/blocker; never use a brief summary
+to substitute for missing evidence.
 
 ```txt
 STATUS: SUCCESS, SUCCESS_WITH_AUTH_LIMITATION, or BLOCKED
