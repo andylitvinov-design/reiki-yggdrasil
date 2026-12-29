@@ -3407,7 +3407,7 @@ export default function ProfileLitePowerPlaceModule({
 
               <div className={`powerPlacePrintArea field-layout-${compositionDraft.field_layout || "square"}`} style={sourceSlotScaleStyle}>
                 <div className={[`powerMandalaPanel field-layout-${compositionDraft.field_layout || "square"} outer-cover-${outerCover?.type === "image" ? "image" : outerCover?.tone || "none"} ${outerCoverClass} ${outerCoverFitClassName}${outerCoverGestureClass}`, !visibilitySettings.center ? "power-place-hide-center" : "", !visibilitySettings.slots ? "power-place-hide-slots" : "", !visibilitySettings.outer_cover ? "power-place-hide-outer-cover" : "", !visibilitySettings.inner_cover ? "power-place-hide-inner-cover" : ""].filter(Boolean).join(" ")} style={{ ...(outerCover?.type === "image" ? { "--power-outer-cover-image": `url(${coverDisplaySrc(outerCover)})` } : {}), ...sourceSlotScaleStyle }} {...outerCoverGestureHandlers}>
-                  <div className="powerPlaceMentalicaBrand" aria-label="Бренд Mentalica">Mentalica</div>
+                  <div className="powerPlaceMentalicaBrand" aria-hidden="true">Mentalica</div>
                   {compositionDraft.constructor_type === "client" ? (
                     <div className={`powerMandala geometry-${compositionDraft.geometry || slots.length} ${coverToneClass(innerCover)} constructor-client mandala-${compositionDraft.__mandala_style || "style-1"} ${innerCoverClass}${innerCoverGestureClass}`.trim()} style={innerCoverImageStyle(innerCover, coverDisplaySrc(innerCover))} {...innerCoverGestureHandlers}>
                       {renderCenterPhotoWithMode("powerCenterPhoto")}
@@ -3425,9 +3425,7 @@ export default function ProfileLitePowerPlaceModule({
                       </div>
                       {renderCenterPhotoWithMode("altarCenterPhoto")}
                       {renderPowerPlaceMotionLayer()}
-                      <div className="altarMandalaBase">
-                        <span>мандала места силы</span>
-                      </div>
+                      <div className="altarMandalaBase" aria-hidden="true" />
                       <div className="altarBottomSupports" aria-label="Нижние опоры алтаря">
                         {slots.slice(5).map((slot, index) => renderObjectImageButton(slot, index, "altarSupportSource"))}
                       </div>
@@ -3488,9 +3486,7 @@ export default function ProfileLitePowerPlaceModule({
                           <div className={`zodiacMandalaSheet zodiac-${zodiacVisibleCount} ${!isZodiac2 && (compositionDraft.zodiac_variant || "").startsWith("plus") ? `zodiac-plus-${zodiacVisibleCount}` : ""} ${isZodiac2 ? "zodiac-2-format" : ""} ${zodiacStyle === "stars" ? "zodiac-style-stars" : ""} ${coverToneClass(innerCover)} ${innerCoverClass}${innerCoverGestureClass}`.trim()} style={innerCoverImageStyle(innerCover, coverDisplaySrc(innerCover))} {...innerCoverGestureHandlers}>
                             {renderCenterPhotoWithMode("zodiacCenterPhoto")}
                             {renderPowerPlaceMotionLayer()}
-                            <div className="zodiacClockFace" aria-hidden="true">
-                              <span>ЗОДИАК</span>
-                            </div>
+                            <div className="zodiacClockFace" aria-hidden="true" />
                             {isZodiac2 && slots.filter((slot) => slot.id.startsWith("zodiac-inner-")).map((slot, index) => {
                               const src = objectRefs[slot.id] || "";
                               const displaySrc = objectRefUrls[src] || src;
