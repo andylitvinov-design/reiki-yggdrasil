@@ -693,6 +693,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
   const [ordersStatus, setOrdersStatus] = useState("idle");
   const [ordersError, setOrdersError] = useState("");
   const [orders, setOrders] = useState([]);
+  const [clientInviteReceipt, setClientInviteReceipt] = useState(null);
   const [clientOrders, setClientOrders] = useState([]);
   const [pendingCartMessage, setPendingCartMessage] = useState("");
   const [orderConfirmation, setOrderConfirmation] = useState(EMPTY_ORDER_CONFIRMATION);
@@ -971,9 +972,21 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
       try {
         const claimed = await claimClientInvite(token, session);
         if (cancelled) return;
+        if (!claimed?.id || claimed.status !== "claimed" || claimed.client_profile_id !== profile.id) {
+          throw new Error("Сервер не подтвердил приглашение для текущего профиля.");
+        }
         setClientInvites((current) => [claimed, ...current.filter((item) => item.id !== claimed?.id)].filter(Boolean));
-        localStorage.removeItem(PENDING_CLIENT_INVITE_KEY);
-        setOrdersStatus("success");
+        // Confirm the current account before consuming the saved invitation.
+        try { localStorage.removeItem(PENDING_CLIENT_INVITE_KEY); } catch { /* storage may be unavailable */ }
+        try {
+          if (typeof window !== "undefined" && searchParams.has("invite")) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("invite");
+            window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+          }
+        } catch { /* confirmed server receipt is independent of history cleanup */ }
+        setClientInviteReceipt({ profileId: profile.id, orderId: claimed.service_order_id || "" });
+        setOrdersStatus("loading");
         setOrdersError("");
       } catch (error) {
         if (cancelled) return;
@@ -1252,6 +1265,11 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
         setOrdersStatus("needs-verification");
         setOrdersError(moduleError(clientOrdersResult.reason || masterOrdersResult.reason, "profile_cabinet_service_orders request failed or migration/RLS not applied"));
       }
+      if (clientInviteReceipt?.profileId === profile.id && clientInviteReceipt.orderId
+          && (clientOrdersResult.status !== "fulfilled" || !(clientOrdersResult.value || []).some((order) => order.id === clientInviteReceipt.orderId))) {
+        setOrdersStatus("needs-verification");
+        setOrdersError((current) => [current, "Приглашение принято, но доступ к связанному заказу ещё не подтверждён."].filter(Boolean).join(" · "));
+      }
       if (invitesResult.status === "fulfilled") {
         setClientInvites(invitesResult.value || []);
       } else {
@@ -1287,7 +1305,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
     return () => {
       cancelled = true;
     };
-  }, [profile?.id, session]);
+  }, [clientInviteReceipt, profile?.id, session]);
 
   useEffect(() => {
     let cancelled = false;
