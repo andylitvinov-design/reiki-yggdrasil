@@ -21,3 +21,10 @@ Do not load the whole instruction tree by default.
 ## Project boundary
 
 This Claude router is additive. Project-specific rules remain in `AGENTS.md`.
+
+## Agent Output Discipline
+
+Follow the compact reporting format and Final Result Verification Gate in `AGENTS.md` and
+the delivery-loop docs. Keep human updates factual and short; keep all original requirements,
+edge cases, verification evidence and blockers complete. No additional confirmation is needed
+merely to use compact reporting; existing permission and safety requirements still apply.

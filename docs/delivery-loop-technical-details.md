@@ -69,6 +69,23 @@ Validation rules:
 - `SAFETY_STOP` requires non-empty `safetyRisks`;
 - `loopNumber: 3` cannot remain `IMPROVE`.
 
+## Compact Reporting Format
+
+Use a compact human-facing report; these six sections may each be one factual line:
+
+1. Done — exact final status and what changed, without unsupported success.
+2. Changed — files or PR containing the change.
+3. Checked — checks run and failed or skipped checks.
+4. Evidence — requirement-by-requirement verification, or a direct reference to the complete record.
+5. Risks — all unresolved requirements, blockers and safety risks.
+6. Next — concrete remaining action only when needed.
+
+No filler, repeated explanations or “should work” language. Explain a blocker only as much as
+needed to resolve it. If a requirement is unverified, say “Implemented but not verified,” not “done.”
+Keep applicable required cost-control, design and auth-boundary sections as compact evidence,
+not omitted checks. Do not change the `result_verification` or `spiralValidatorCritic` schema,
+required evidence, statuses or gates; every original contract row remains in the complete record.
+
 ---
 
 ## 2. Target Architecture
