@@ -88,6 +88,12 @@ assert.match(
   "ProfileAdminPanel should load searchable participant profiles through the admin helper"
 );
 
+assert.match(profileAdminPanelSource, /completedSearch\?\.search === participantSearch && completedSearch\?\.session === session/, "Only the current search and session may expose results");
+assert.match(profileAdminPanelSource, /const visibleProfiles = hasCurrentResult && !loading \? participantProfiles : \[\]/, "Stale results must be hidden before a new search finishes");
+assert.match(profileAdminPanelSource, /setCompletedSearch\(null\);\s*setParticipantProfiles\(\[\]\);\s*setParticipantPlans\(\{\}\);\s*setParticipantStatuses\(\{\}\)/, "Starting a search must clear previous editable results");
+assert.match(profileAdminPanelSource, /hasParticipantQuery && hasCurrentResult && !isSearching && !error && visibleProfiles.length === 0/, "A search error must not be presented as an empty successful result");
+assert.match(profileAdminPanelSource, /if \(!visibleProfiles\.some\(\(profile\) => profile\.id === profileId\)\) return;/, "Saving must remain bound to the currently displayed participant");
+
 assert.match(
   supabaseClientSource,
   /display_name\.ilike\.\*\$\{term\}\*,email\.ilike\.\*\$\{term\}\*/,

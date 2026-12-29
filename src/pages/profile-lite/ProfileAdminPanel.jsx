@@ -46,28 +46,34 @@ export default function ProfileAdminPanel({ session }) {
   const [participantProfiles, setParticipantProfiles] = useState([]);
   const [participantPlans, setParticipantPlans] = useState({});
   const [participantStatuses, setParticipantStatuses] = useState({});
+  const [completedSearch, setCompletedSearch] = useState(null);
   const [savingByProfileId, setSavingByProfileId] = useState({});
   const [loading, setLoading] = useState(Boolean(session?.access_token));
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const hasParticipantQuery = participantSearch.trim().length > 0;
+  // A previous search (or previous admin session) must never supply editable rows.
+  const hasCurrentResult = completedSearch?.search === participantSearch && completedSearch?.session === session;
+  const isSearching = Boolean(session?.access_token && hasParticipantQuery && (loading || !hasCurrentResult));
+  const visibleProfiles = hasCurrentResult && !loading ? participantProfiles : [];
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
+      setCompletedSearch(null);
+      setParticipantProfiles([]);
+      setParticipantPlans({});
+      setParticipantStatuses({});
+      setError("");
+      setMessage("");
       if (!session?.access_token) {
-        setParticipantProfiles([]);
         setLoading(false);
         return;
       }
 
       if (!participantSearch.trim()) {
-        setParticipantProfiles([]);
-        setParticipantPlans({});
-        setParticipantStatuses({});
         setLoading(false);
-        setError("");
         return;
       }
 
@@ -79,8 +85,12 @@ export default function ProfileAdminPanel({ session }) {
         setParticipantProfiles(rows || []);
         setParticipantPlans(Object.fromEntries((rows || []).map((profile) => [profile.id, initialPlan(profile)])));
         setParticipantStatuses(Object.fromEntries((rows || []).map((profile) => [profile.id, initialStatus(profile)])));
+        setCompletedSearch({ search: participantSearch, session });
       } catch (err) {
-        if (!cancelled) setError(safeParticipantErrorMessage(err));
+        if (!cancelled) {
+          setError(safeParticipantErrorMessage(err));
+          setCompletedSearch({ search: participantSearch, session });
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -101,6 +111,7 @@ export default function ProfileAdminPanel({ session }) {
   };
 
   const saveParticipant = async (profileId) => {
+    if (!visibleProfiles.some((profile) => profile.id === profileId)) return;
     const nextPlan = participantPlans[profileId] || "start";
     const nextStatus = participantStatuses[profileId] || "draft";
     setError("");
@@ -134,16 +145,16 @@ export default function ProfileAdminPanel({ session }) {
           <p className="cabinetEyebrow">админ-доступ</p>
           <h2>Уровни кабинетов участников</h2>
         </div>
-        <span className="cabinetStatus">{loading ? "..." : participantProfiles.length}</span>
+        <span className="cabinetStatus">{isSearching ? "..." : visibleProfiles.length}</span>
       </div>
 
-      {error && (
+      {hasCurrentResult && error && (
         <div className="cabinetError compactNotice">
           <b>Ошибка поиска.</b>
           <p>{error}</p>
         </div>
       )}
-      {message && <div className="cabinetSuccess compactNotice">{message}</div>}
+      {hasCurrentResult && message && <div className="cabinetSuccess compactNotice">{message}</div>}
 
       <label className="adminParticipantSearch">
         Поиск участника
@@ -154,22 +165,22 @@ export default function ProfileAdminPanel({ session }) {
         />
       </label>
 
-      {!hasParticipantQuery && !loading && (
+      {!hasParticipantQuery && !isSearching && (
         <div className="cabinetNotice compactNotice">
           <b>Введите email или имя участника</b>
           <p>Поиск откроет карточку участника для смены уровня и статуса.</p>
         </div>
       )}
-      {loading && <div className="cabinetNotice compactNotice">Ищу участника...</div>}
-      {hasParticipantQuery && !loading && participantProfiles.length === 0 && (
+      {isSearching && <div className="cabinetNotice compactNotice">Ищу участника...</div>}
+      {hasParticipantQuery && hasCurrentResult && !isSearching && !error && visibleProfiles.length === 0 && (
         <div className="cabinetNotice compactNotice">
           <b>Участник не найден. Проверьте email или создайте профиль.</b>
         </div>
       )}
 
-      {!loading && participantProfiles.length > 0 && (
+      {!isSearching && visibleProfiles.length > 0 && (
         <div className="adminParticipantList">
-          {participantProfiles.map((profile) => {
+          {visibleProfiles.map((profile) => {
             const currentPlan = initialPlan(profile);
             const selectedPlan = participantPlans[profile.id] || currentPlan;
             const selectedStatus = participantStatuses[profile.id] || initialStatus(profile);
