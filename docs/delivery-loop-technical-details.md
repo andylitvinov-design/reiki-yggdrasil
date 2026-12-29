@@ -83,7 +83,14 @@ Use a compact human-facing report; these six sections may each be one factual li
 No filler, repeated explanations or “should work” language. Explain a blocker only as much as
 needed to resolve it. If a requirement is unverified, say “Implemented but not verified,” not “done.”
 Keep applicable required cost-control, design and auth-boundary sections as compact evidence,
-not omitted checks. Do not change the `result_verification` or `spiralValidatorCritic` schema,
+not omitted checks. Include the repo-local memory loop in that evidence:
+- Applied memory: scoped rule and observed check, or none applicable.
+- Possible new lessons: candidate/learning pass with evidence, or none.
+- Saved lessons: verified file/PR and outcome (created/merged/replaced/candidate/not saved);
+  do not claim a lesson was saved without verified write evidence.
+
+This records the learning cycle without copying raw chats or expanding the task's authorization.
+Do not change the `result_verification` or `spiralValidatorCritic` schema,
 required evidence, statuses or gates; every original contract row remains in the complete record.
 
 ---

@@ -227,7 +227,17 @@ Before `/delivery`, `/audit`, `/save`, `/memory`, `/memory-review`, `/learn-pass
 6. Do not load candidates/metrics unless running `/learn-pass`, `/memory-review`, or `/upgrade`.
 7. Do not load harness proposals/tests unless running `/upgrade`.
 
-For `/save`, use `.codex/skills/save/SKILL.md` if present.
+For repeat-error detection during `/audit`, compare the symptom with relevant scoped
+memory and cite the matching rule and evidence in the issue, or say no match found.
+For `/delivery`, include compact `Applied memory` (rule and verified check),
+`Possible new lessons` (candidate or none), and `Saved lessons` (verified file/PR or
+not saved) within the existing evidence report. Never claim application from loading
+a file alone, or publish raw client/chat data.
+
+For `/save`, follow the canonical Brain `agent-skills/save.md` and
+`agent-skills/save-runtime.md` scoring and upsert rules; use `.codex/skills/save/SKILL.md`
+if present. An explicit authorized save is distinct from an agent-detected candidate.
+For candidate and promotion boundaries use `agent-memory/topics/learn-pass.md`.
 For `/memory`, use `.codex/skills/memory/SKILL.md` if present.
 For `/memory-review`, use `.codex/skills/memory-review/SKILL.md` if present.
 For `/learn-pass`, use `.codex/skills/learn-pass/SKILL.md` if present.
