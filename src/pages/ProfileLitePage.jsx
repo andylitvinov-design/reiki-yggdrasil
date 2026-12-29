@@ -658,6 +658,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
   const [courseLessons, setCourseLessons] = useState([]);
   const [courseLessonsStatus, setCourseLessonsStatus] = useState("idle");
   const [courseLessonsError, setCourseLessonsError] = useState("");
+  const [courseAccessRevision, setCourseAccessRevision] = useState(0);
   const [courseIntent, setCourseIntent] = useState(() => parseCourseIntentFromLocation(
     typeof window !== "undefined" ? window.location.pathname : "/profile",
     typeof window !== "undefined" ? window.location.search : ""
@@ -1002,10 +1003,21 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
       setCoursesStatus("loading");
       setCoursesError("");
       try {
-        await claimCourseInvite(token, session);
+        const claimed = await claimCourseInvite(token, session);
         if (cancelled) return;
+        if (!claimed?.id || claimed.status !== "claimed" || !claimed.course_id
+            || (claimed.access_scope === "step" && !claimed.step_id)) {
+          throw new Error("Сервер не подтвердил получение доступа к курсу.");
+        }
         clearPendingCourseIntent();
         cleanupCourseClaimFromUrl();
+        // Invalidate reads started before the grant, including when the URL slug is unchanged.
+        setSelectedCourseId("");
+        setSelectedStepId("");
+        setCourses([]);
+        setCourseSteps([]);
+        setCourseLessons([]);
+        setCourseAccessRevision((current) => current + 1);
         setCourseIntent({
           tab: "courses",
           course: currentIntent.course || storedIntent?.course || "",
@@ -1014,7 +1026,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
           hasCourseIntent: true
         });
         setActiveTab("courses");
-        setCoursesStatus("success");
+        setCoursesStatus("loading");
       } catch (error) {
         if (cancelled) return;
         storePendingCourseIntent({
@@ -1069,7 +1081,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
     return () => {
       cancelled = true;
     };
-  }, [courseIntent.course, profile?.id, session]);
+  }, [courseIntent.course, courseAccessRevision, profile?.id, session]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1102,7 +1114,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
     return () => {
       cancelled = true;
     };
-  }, [courseIntent.step, profile?.id, selectedCourseId, session]);
+  }, [courseIntent.step, courseAccessRevision, profile?.id, selectedCourseId, session]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1139,7 +1151,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
     return () => {
       cancelled = true;
     };
-  }, [profile?.id, selectedCourseId, selectedStepId, session]);
+  }, [courseAccessRevision, profile?.id, selectedCourseId, selectedStepId, session]);
 
   useEffect(() => {
     let cancelled = false;
