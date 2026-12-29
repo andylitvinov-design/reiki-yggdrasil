@@ -1015,6 +1015,8 @@ export default function ProfileLitePowerPlaceModule({
     onSaveNew();
   };
   const isClientSaveLoading = clientSaveForm.status === "loading";
+  const isClientSaveResolvedOrUncertain = ["saved-pending", "uncertain"].includes(clientSaveForm.status);
+  const isClientSaveLocked = isClientSaveLoading || isClientSaveResolvedOrUncertain;
 
   const writeCenterImageTransform = useCallback((offsetX, offsetY, zoom) => {
     const nextRefs = {
@@ -2797,7 +2799,7 @@ export default function ProfileLitePowerPlaceModule({
             className="cabinetSecondary powerPlaceClientSaveButton"
             type="button"
             onClick={onOpenClientSave}
-            disabled={isClientSaveLoading}
+            disabled={isClientSaveLocked}
             aria-label="Сохранить для клиента">
             Сохранить для клиента
           </button>
@@ -2815,7 +2817,7 @@ export default function ProfileLitePowerPlaceModule({
           <label className="profileLiteClientSaveField">
             Клиент
             <select
-              disabled={isClientSaveLoading}
+              disabled={isClientSaveLocked}
               value={clientSaveForm.clientKey || ""}
               onChange={(event) => onClientSaveFormChange("clientKey", event.target.value)}
             >
@@ -2827,7 +2829,7 @@ export default function ProfileLitePowerPlaceModule({
           </label>
           <button
             className="cabinetSecondary profileLiteClientSaveNewButton"
-            disabled={isClientSaveLoading}
+            disabled={isClientSaveLocked}
             type="button"
             onClick={() => {
               onClientSaveFormChange("clientKey", "");
@@ -2839,7 +2841,7 @@ export default function ProfileLitePowerPlaceModule({
           <label className="profileLiteClientSaveField">
             Имя клиента
             <input
-              disabled={isClientSaveLoading}
+              disabled={isClientSaveLocked}
               value={clientSaveForm.clientName || ""}
               onChange={(event) => onClientSaveFormChange("clientName", event.target.value)}
               placeholder="Имя клиента"
@@ -2848,7 +2850,7 @@ export default function ProfileLitePowerPlaceModule({
           <label className="profileLiteClientSaveField">
             Комментарий / запрос клиента
             <textarea
-              disabled={isClientSaveLoading}
+              disabled={isClientSaveLocked}
               rows={3}
               value={clientSaveForm.requestText || ""}
               onChange={(event) => onClientSaveFormChange("requestText", event.target.value)}
@@ -2858,7 +2860,7 @@ export default function ProfileLitePowerPlaceModule({
           <label className="profileLiteClientSaveField">
             Фото клиента / цель
             <select
-              disabled={isClientSaveLoading}
+              disabled={isClientSaveLocked}
               value={clientSaveForm.clientPhotoId || ""}
               onChange={(event) => onClientSaveFormChange("clientPhotoId", event.target.value)}
             >
@@ -2869,14 +2871,14 @@ export default function ProfileLitePowerPlaceModule({
             </select>
           </label>
           {clientSaveForm.message && (
-            <p className={clientSaveForm.status === "error" ? "cabinetSecondaryDataWarning" : "cabinetNotice"}>
+            <p role="status" aria-live="polite" className={["error", "uncertain"].includes(clientSaveForm.status) ? "cabinetSecondaryDataWarning" : "cabinetNotice"}>
               {clientSaveForm.message}
             </p>
           )}
           <div className="cabinetActions">
-            <button className="cabinetSecondary" disabled={isClientSaveLoading} type="button" onClick={onClientSaveCancel}>Отмена</button>
-            <button className="cabinetPrimary" disabled={isClientSaveLoading} type="button" onClick={onClientSaveSubmit}>
-              {isClientSaveLoading ? "Сохраняю для клиента…" : "Сохранить для клиента"}
+            <button className="cabinetSecondary" disabled={isClientSaveLoading} type="button" onClick={onClientSaveCancel}>{isClientSaveResolvedOrUncertain ? "Закрыть" : "Отмена"}</button>
+            <button className="cabinetPrimary" disabled={isClientSaveLocked} type="button" onClick={onClientSaveSubmit}>
+              {isClientSaveLoading ? "Сохраняю для клиента…" : clientSaveForm.status === "saved-pending" ? "Сохранено" : clientSaveForm.status === "uncertain" ? "Сначала проверьте список" : "Сохранить для клиента"}
             </button>
           </div>
         </div>

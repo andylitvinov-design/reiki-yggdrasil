@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { extractCssUrls } from "../lib/printUtils.js";
+import { clientPowerPlaceSaveLocked, saveClientPowerPlaceComposition } from "../lib/clientPowerPlaceSave.js";
 import { reikiLevels } from "../data/reikiKnowledgeBase.js";
 import { sourcedStepSettings } from "../data/reikiStepSettings.js";
 import { mysteryTraditions } from "../data/mysteryTraditions.js";
@@ -687,6 +688,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
   const [serviceMessage, setServiceMessage] = useState("");
   const [selectedClientKey, setSelectedClientKey] = useState("");
   const [clientSaveForm, setClientSaveForm] = useState(EMPTY_CLIENT_SAVE_FORM);
+  const clientSaveInFlight = useRef(false);
   const [clientInvites, setClientInvites] = useState([]);
   const [clientInviteForm, setClientInviteForm] = useState(EMPTY_CLIENT_INVITE_FORM);
 
@@ -2230,6 +2232,7 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
   };
 
   const handleOpenClientSave = () => {
+    if (clientSaveInFlight.current || clientPowerPlaceSaveLocked(clientSaveForm.status)) return;
     setClientSaveForm((current) => ({
       ...current,
       isOpen: true,
@@ -2240,10 +2243,12 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
   };
 
   const handleClientSaveFormChange = (field, value) => {
+    if (clientSaveInFlight.current || clientPowerPlaceSaveLocked(clientSaveForm.status)) return;
     setClientSaveForm((current) => ({ ...current, [field]: value, message: "" }));
   };
 
   const handleSaveCompositionForClient = async () => {
+    if (clientSaveInFlight.current || clientPowerPlaceSaveLocked(clientSaveForm.status)) return;
     if (!profile?.id || !hasProfileLiteSessionCredential(session)) {
       const message = "Сначала сохраните профиль мастера.";
       setClientSaveForm((current) => ({ ...current, status: "error", message }));
@@ -2257,7 +2262,10 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
       return;
     }
 
+    clientSaveInFlight.current = true;
     setClientSaveForm((current) => ({ ...current, status: "loading", message: "Сохраняю для клиента…" }));
+    setMandalasError("");
+    setMandalasStatus("loading");
     try {
       const clientKey = existingClient?.key || `name:${clientName}`;
       const clientMeta = {
@@ -2282,8 +2290,21 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
         }
       };
       delete createPayload.id;
-      const saved = await createPowerPlaceComposition(createPayload, accountPlan, session);
-      if (!saved?.id) throw new Error("сервер не вернул сохранённую мандалу.");
+      const outcome = await saveClientPowerPlaceComposition({
+        create: createPowerPlaceComposition, payload: createPayload, plan: accountPlan, session,
+        onProgress: (message) => {
+          setClientSaveForm((current) => ({ ...current, message }));
+          setCompositionMessage(message);
+        }
+      });
+      if (!outcome.row?.id) {
+        setClientSaveForm((current) => ({ ...current, status: outcome.status, message: outcome.message }));
+        setMandalasStatus("needs-verification");
+        setMandalasError(outcome.message);
+        setCompositionMessage(outcome.message);
+        return;
+      }
+      const saved = outcome.row;
       const savedWithClientMeta = {
         ...saved,
         object_refs: {
@@ -2296,23 +2317,31 @@ export default function ProfileLitePage({ initialRole = "", initialTab = "overvi
       };
       setPowerPlaceCompositions((current) => [withDefaultMotionSettings(savedWithClientMeta), ...current.filter((item) => item.id !== saved.id)]);
       setSelectedClientKey(clientKey);
+      setMandalasStatus("success");
+      setMandalasError("");
+      setCompositionMessage(outcome.message);
+      if (outcome.status === "saved-pending") {
+        // Receipt is confirmed. Keep the result notice visible, never submit the same save again.
+        setClientSaveForm((current) => ({ ...current, clientKey, clientName, status: outcome.status, message: outcome.message }));
+        return;
+      }
       setClientSaveForm({
         ...EMPTY_CLIENT_SAVE_FORM,
         clientKey,
         clientName,
         status: "success",
-        message: "Сохранено для клиента."
+        message: outcome.message
       });
-      setCompositionMessage("Сохранено для клиента.");
-      setMandalasStatus("success");
-      setMandalasError("");
       openServicesTab();
-    } catch (error) {
-      const safeMsg = moduleError(error, "Не удалось сохранить для клиента.");
-      setClientSaveForm((current) => ({ ...current, status: "error", message: safeMsg }));
+    } catch {
+      // If UI processing failed, do not imply an unsuccessful POST or offer a duplicate retry.
+      const message = "Результат сохранения требует проверки. Сначала проверьте список сохранённых мандал. (CLIENT_SAVE_RESULT_CHECK)";
+      setClientSaveForm((current) => ({ ...current, status: "uncertain", message }));
       setMandalasStatus("needs-verification");
-      setMandalasError(safeMsg);
-      setCompositionMessage("Не удалось сохранить для клиента. " + safeMsg);
+      setMandalasError(message);
+      setCompositionMessage(message);
+    } finally {
+      clientSaveInFlight.current = false;
     }
   };
 
