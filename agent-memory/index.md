@@ -7,6 +7,7 @@ Use topic files only when relevant:
 - `topics/delivery.md` — delivery workflow, verification, PR/deploy behavior
 - `topics/audit.md` — audit workflow and issue-writing behavior
 - `topics/learn-pass.md` — auto-memory, candidate lessons, and self-learning triggers
+- `topics/auth.md` — authenticated behavior and verification boundaries
 - `topics/mobile.md` — mobile layout, viewport, navigation, touch/keyboard behavior
 - `topics/ux.md` — product UX decisions and interaction rules
 - `topics/copy.md` — client-facing wording and style rules
