@@ -40,7 +40,26 @@ function materialDate(material) {
   }
 }
 
-function GrimoirePhotoGallery({ material, onImageError }) {
+function GrimoirePhotoTile({ photo, materialTitle, hiddenCount }) {
+  const [photoFailed, setPhotoFailed] = useState(false);
+  return (
+    <figure className="grimoirePhotoTile">
+      {photoFailed ? (
+        <span className="grimoirePhotoUnavailable">Фото недоступно</span>
+      ) : (
+        <img
+          alt={photo.title || materialTitle || "Фото гримуара"}
+          loading="lazy"
+          src={photo.display_url}
+          onError={() => setPhotoFailed(true)}
+        />
+      )}
+      {hiddenCount > 0 && <figcaption className="grimoirePhotoMore">+{hiddenCount}</figcaption>}
+    </figure>
+  );
+}
+
+function GrimoirePhotoGallery({ material }) {
   const photos = getGrimoirePhotoGalleryItems(material);
   const visiblePhotos = photos.slice(0, 4);
   const hiddenCount = Math.max(photos.length - visiblePhotos.length, 0);
@@ -55,20 +74,14 @@ function GrimoirePhotoGallery({ material, onImageError }) {
 
   return (
     <div className={`grimoirePhotoGallery grimoirePhotoGallery--count-${Math.min(photos.length, 5)}`} data-count={photos.length}>
-      {visiblePhotos.map((photo, index) => {
-        const isOverlayTile = hiddenCount > 0 && index === visiblePhotos.length - 1;
-        return (
-          <figure className="grimoirePhotoTile" key={`${photo.display_url}-${index}`}>
-            <img
-              alt={photo.title || material.title || "Фото гримуара"}
-              loading="lazy"
-              src={photo.display_url}
-              onError={onImageError}
-            />
-            {isOverlayTile && <figcaption className="grimoirePhotoMore">+{hiddenCount}</figcaption>}
-          </figure>
-        );
-      })}
+      {visiblePhotos.map((photo, index) => (
+        <GrimoirePhotoTile
+          key={`${photo.display_url}-${index}`}
+          photo={photo}
+          materialTitle={material.title}
+          hiddenCount={index === visiblePhotos.length - 1 ? hiddenCount : 0}
+        />
+      ))}
     </div>
   );
 }
@@ -90,7 +103,6 @@ function GrimoireRecordCard({ material, onAddToFeed, onEdit, onDelete, onToggleV
   const canAddToFeed = Boolean(material.id && feedActivityTypeForMaterial(material));
   const feedActionLabel = getGrimoireFeedActionLabel(material);
   const previewUrl = previewFailed ? "" : getGrimoirePreviewUrl(material);
-  const galleryMaterial = previewFailed ? { ...material, attachments: [], image_url: "", display_url: "" } : material;
   const showFeedAction = canAddToFeed || feedActionLabel === "Спрятать";
   const compactTaxonomy = grimoireTaxonomyCompactLabel(material);
 
@@ -108,7 +120,7 @@ function GrimoireRecordCard({ material, onAddToFeed, onEdit, onDelete, onToggleV
       <div className="grimoirePostBody">
         <h3>{material.title || "Без названия"}</h3>
         <p className={getGrimoireDescriptionText(material) ? "" : "grimoirePostEmptyText"}>{noteText}</p>
-        <GrimoirePhotoGallery material={galleryMaterial} onImageError={() => setPreviewFailed(true)} />
+        <GrimoirePhotoGallery material={material} />
         {!getGrimoirePhotoGalleryItems(material).length && previewUrl && (
           <div className="grimoirePostPreview hasImage">
             <img
