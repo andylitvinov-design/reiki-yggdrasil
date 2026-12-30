@@ -629,8 +629,11 @@ assert.match(profileServicesModuleSource, /function ServiceThumbnail[\s\S]*servi
 assert.match(profileServicesModuleSource, /profileLiteServiceThumb[\s\S]*<span>◇<\/span>/, "service cards should render a designed placeholder thumbnail when no image exists");
 assert.match(profileServicesModuleSource, /handleServiceStatusAction[\s\S]*onStatusChange\(status, service\)/, "service card publish/hide actions should pass the clicked service without relying on stale selected form state");
 assert.match(profileServicesModuleSource, /Редактировать[\s\S]*Спрятать[\s\S]*Опубликовать/, "service cards should expose edit, hide, and publish actions");
-assert.match(profileServicesModuleSource, /navigator\.clipboard\?\.writeText\(url\)/, "sent mandala copy button should use Clipboard API");
-assert.match(profileServicesModuleSource, /window\.prompt\("Ссылка на мандалу", url\)/, "sent mandala copy should fall back to prompt");
+assert.match(profileServicesModuleSource, /typeof navigator\.clipboard\?\.writeText === "function"[\s\S]*await navigator\.clipboard\.writeText\(url\)[\s\S]*return true/, "clipboard confirmation requires an available API and a resolved write");
+assert.match(profileServicesModuleSource, /window\.prompt\(label, url\);[\s\S]*return false/, "manual copy fallback is not an automatic success");
+assert.match(profileServicesModuleSource, /if \(await copyCabinetUrl\(url, "Скопируйте ссылку на мандалу"\)\) \{[\s\S]*setCopiedResultUrl\(url\)/, "result copy notice requires actual successful write");
+assert.match(profileServicesModuleSource, /if \(await copyCabinetUrl\(url, "Скопируйте ссылку для клиента"\)\) \{[\s\S]*setCopiedInviteUrl\(url\)/, "invite copy notice requires actual successful write");
+assert.match(profileServicesModuleSource, /copyCabinetUrl\(url, "Скопируйте ссылку на мандалу"\)/, "sent mandala copy should use the shared manual fallback");
 assert.doesNotMatch(profileServicesModuleSource, /Внутренняя ссылка на мандалу/, "services manager should not expose internal mandala-link labels in normal cards");
 assert.doesNotMatch(profileServicesModuleSource, />К<\/div>/, "saved client mandala cards must not use a hardcoded K as a fake preview");
 assert.doesNotMatch(profileServicesModuleSource, /orderStatusText\(order\.status\)\.slice\(0,\s*1\)/, "client order cards must not use a status-letter thumbnail as a fake mandala preview");

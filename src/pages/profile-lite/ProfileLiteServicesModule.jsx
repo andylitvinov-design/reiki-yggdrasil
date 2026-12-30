@@ -13,6 +13,19 @@ import {
   serviceStatusText
 } from "../../lib/profileServicesClient.js";
 
+async function copyCabinetUrl(url, label) {
+  if (typeof navigator.clipboard?.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(url);
+      return true;
+    } catch {
+      // The manual fallback must never be represented as a successful copy.
+    }
+  }
+  window.prompt(label, url);
+  return false;
+}
+
 function clientMandalaResultId(item = {}) {
   return item.final_result_composition_id || item.result_composition_id || "";
 }
@@ -132,29 +145,21 @@ export default function ProfileLiteServicesModule({
   const copyPublicLink = async (service) => {
     const url = buildServicePublicUrl(service, window.location.origin);
     if (!url) return;
-    try {
-      await navigator.clipboard?.writeText(url);
-    } catch {
-      window.prompt("Публичная ссылка для клиентов", url);
-    }
+    await copyCabinetUrl(url, "Скопируйте публичную ссылку для клиентов");
   };
   const copyResultLink = async (url) => {
     if (!url) return;
-    try {
-      await navigator.clipboard?.writeText(url);
-    } catch {
-      window.prompt("Ссылка на мандалу", url);
+    setCopiedResultUrl("");
+    if (await copyCabinetUrl(url, "Скопируйте ссылку на мандалу")) {
+      setCopiedResultUrl(url);
     }
-    setCopiedResultUrl(url);
   };
   const copyInviteLink = async (url) => {
     if (!url) return;
-    try {
-      await navigator.clipboard?.writeText(url);
-    } catch {
-      window.prompt("Ссылка для клиента", url);
+    setCopiedInviteUrl("");
+    if (await copyCabinetUrl(url, "Скопируйте ссылку для клиента")) {
+      setCopiedInviteUrl(url);
     }
-    setCopiedInviteUrl(url);
   };
   const renderMandalaActions = (compositionId) => {
     const url = buildCompositionResultUrl(compositionId, window.location.origin);
