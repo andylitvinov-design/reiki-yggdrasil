@@ -379,6 +379,9 @@ assert.deepEqual(
   ["published-public"],
   "public shop should list only published services"
 );
+assert.deepEqual(filterPublishedServices(publicServices, "ОПУБЛИКОВАНО visible").map(item => item.id), ["published-public"], "public shop search uses normalized title and description");
+assert.deepEqual(filterPublishedServices(publicServices, "private"), [], "search may never reveal drafts or archives");
+assert.deepEqual(filterPublishedServices(publicServices, "absent"), [], "unmatched search must be empty");
 assert.deepEqual(
   buildServiceQueryParams({ publicOnly: true, id: "service-1" }),
   {

@@ -4,6 +4,7 @@ import {
   buildServiceCartItem,
   createServiceCartStore,
   formatServicePrice,
+  filterPublishedServices,
   getPublicServiceById,
   listPublicServices,
   resolvePublicServiceState
@@ -23,7 +24,7 @@ function navigateTo(path) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-export default function PublicServicesPage({ serviceId = "", onNavigateHome = () => navigateTo("/"), onNavigateProfile = () => navigateTo("/profile") }) {
+export default function PublicServicesPage({ serviceId = "", searchQuery = "", onNavigateHome = () => navigateTo("/"), onNavigateProfile = () => navigateTo("/profile") }) {
   const [services, setServices] = useState([]);
   const [selectedService, setSelectedService] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -68,7 +69,8 @@ export default function PublicServicesPage({ serviceId = "", onNavigateHome = ()
     };
   }, [isDetail, serviceId]);
 
-  const visibleServices = useMemo(() => services.filter((service) => service.status === "published"), [services]);
+  const query = String(searchQuery || "").trim().slice(0, 200);
+  const visibleServices = useMemo(() => filterPublishedServices(services, query), [services, query]);
   const currentService = selectedService;
 
   const handleAddToCart = (service) => {
@@ -105,6 +107,12 @@ export default function PublicServicesPage({ serviceId = "", onNavigateHome = ()
           <p className="cabinetEyebrow">Магазин</p>
           <h1>Услуги мастеров</h1>
           <p>Опубликованные мандальные услуги. Черновики и архив не показываются публично.</p>
+          {query && (
+            <div className="cabinetActions" role="status">
+              <span>Поиск в загруженных услугах: «{query}»</span>
+              <a className="cabinetSecondary" href="/shop">Сбросить поиск</a>
+            </div>
+          )}
         </section>
       )}
 
@@ -131,7 +139,7 @@ export default function PublicServicesPage({ serviceId = "", onNavigateHome = ()
               </article>
             );
           })}
-          {visibleServices.length === 0 && <p>Опубликованные услуги пока не найдены.</p>}
+          {visibleServices.length === 0 && <p>{query ? "В загруженных услугах ничего не найдено. Сбросьте поиск, чтобы увидеть каталог." : "Опубликованные услуги пока не найдены."}</p>}
         </section>
       )}
 

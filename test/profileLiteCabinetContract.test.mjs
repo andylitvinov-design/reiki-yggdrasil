@@ -301,7 +301,9 @@ assert.doesNotMatch(profileOrdersModuleSource, /aria-label="Кабинет Ли�
 assert.doesNotMatch(profileOrdersModuleSource, /Название фото|Загрузить фото/, "client orders must not render media upload form fields");
 assert.deepEqual(getProfileLiteRoleNav("client").map((item) => item.tabId), ["orders", "courses", "media", "chats", "profile"]);
 assert.match(profileOrdersModuleSource, /Мои заказы и материалы[\s\S]*Здесь появляются ваши заказы, аудио, мандалы и ответы мастера\./, "client orders should use warmer personal materials copy");
-assert.match(profileOrdersModuleSource, /profileLiteOrdersServiceCta[\s\S]*Подбор практики[\s\S]*Например: мандала, консультация, аудио[\s\S]*\/profile\/services/, "client orders should include a guided services search CTA");
+assert.match(profileOrdersModuleSource, /profileLiteOrdersServiceCta[\s\S]*Подбор практики[\s\S]*Например: мандала, консультация, аудио[\s\S]*\/shop/, "client orders should link guided search to the public shop, not master management");
+assert.match(clientOrdersViewSource, /action="\/shop"/, "personal service search must submit to the public marketplace");
+assert.doesNotMatch(clientOrdersViewSource, /\/profile\/services/, "client orders must not navigate to master services management");
 assert.match(profileOrdersModuleSource, /Пока здесь нет заказов[\s\S]*Когда мастер примет заявку или отправит материал[\s\S]*Найти услугу[\s\S]*Открыть мои курсы/, "client orders empty state should guide the next actions");
 assert.match(profileOrdersModuleSource, /const helperActions = \[[\s\S]*Найти услугу[\s\S]*Открыть курсы[\s\S]*Написать мастеру[\s\S]*Добавить фото для работы/, "client orders should define concrete helper actions");
 assert.match(profileOrdersModuleSource, /profileLiteOrdersHelperPanel[\s\S]*Что можно сделать сейчас[\s\S]*helperActions\.map/, "client orders should expose a desktop helper panel using the concrete actions");
