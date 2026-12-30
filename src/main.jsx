@@ -180,7 +180,7 @@ function RootRouter() {
   }
 
   if (path === "/shop") {
-    return <PublicServicesPage onNavigateHome={() => navigateTo("/")} onNavigateProfile={() => navigateTo("/profile")} />;
+    return <PublicServicesPage searchQuery={new URLSearchParams(search).get("q") || ""} onNavigateHome={() => navigateTo("/")} onNavigateProfile={() => navigateTo("/profile")} />;
   }
 
   if (path.startsWith("/services/")) {

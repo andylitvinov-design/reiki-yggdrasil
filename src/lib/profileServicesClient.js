@@ -209,8 +209,14 @@ export function buildCompositionResultUrl(compositionId, origin = globalThis.loc
   return id && base ? `${base}/profile/mandalas?composition=${encodeURIComponent(id)}` : "";
 }
 
-export function filterPublishedServices(services = []) {
-  return (services || []).filter((service) => serviceStatus(service?.status) === "published");
+export function filterPublishedServices(services = [], query = "") {
+  const words = String(query || "").trim().slice(0, 200).toLocaleLowerCase("ru").split(/\s+/).filter(Boolean);
+  return (services || []).filter((service) => {
+    if (serviceStatus(service?.status) !== "published") return false;
+    if (!words.length) return true;
+    const haystack = [service.title, service.description].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+    return words.every((word) => haystack.includes(word));
+  });
 }
 
 export function buildServiceQueryParams({ publicOnly = false, id = "", limit = 24 } = {}) {

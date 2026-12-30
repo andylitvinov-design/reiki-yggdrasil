@@ -33,7 +33,7 @@ function ClientOrdersView({
   visibleOrdersError
 }) {
   const helperActions = [
-    { label: "Найти услугу", href: "/profile/services" },
+    { label: "Найти услугу", href: "/shop" },
     { label: "Открыть курсы", href: "/profile/courses" },
     { label: "Написать мастеру", href: "/profile/chats" },
     { label: "Добавить фото для работы", href: "/profile?tab=media" }
@@ -56,10 +56,10 @@ function ClientOrdersView({
               <h3>Найдите формат, который подходит сейчас</h3>
               <p>Опишите запрос коротко: тема, состояние, желаемый результат. Каталог откроет доступные услуги мастеров.</p>
             </div>
-            <form className="profileLiteOrdersServiceSearch" action="/profile/services">
-              <input aria-label="Что хотите заказать?" name="q" placeholder="Например: мандала, консультация, аудио" />
+            <form className="profileLiteOrdersServiceSearch" action="/shop">
+              <input aria-label="Что хотите заказать?" name="q" maxLength={200} placeholder="Например: мандала, консультация, аудио" />
               <button className="cabinetPrimary" type="submit">Найти</button>
-              <a className="cabinetSecondary" href="/profile/services">Все услуги</a>
+              <a className="cabinetSecondary" href="/shop">Все услуги</a>
             </form>
           </section>
           <div className="profileLiteServiceList">
@@ -124,7 +124,7 @@ function ClientOrdersView({
                 <h3>Пока здесь нет заказов</h3>
                 <p>Когда мастер примет заявку или отправит материал, он появится в этом разделе.</p>
                 <div className="cabinetActions">
-                  <a className="cabinetPrimary" href="/profile/services">Найти услугу</a>
+                  <a className="cabinetPrimary" href="/shop">Найти услугу</a>
                   <a className="cabinetSecondary" href="/profile/courses">Открыть мои курсы</a>
                 </div>
               </div>
