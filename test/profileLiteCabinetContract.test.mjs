@@ -514,6 +514,9 @@ assert.match(profileMaterialsModuleSource, /<img[\s\S]*className="grimoireCardIm
 assert.match(profileMaterialsModuleSource, /attachments,[\s\S]*display_url:\s*saved\.display_url \|\| firstSignedUrl/, "composer should keep signed preview URLs for newly uploaded parent galleries");
 assert.match(profileMaterialsModuleSource, /function GrimoirePhotoGallery/, "Grimoire cards should render photos through one parent gallery component");
 assert.match(profileMaterialsModuleSource, /getGrimoirePhotoGalleryItems/, "Grimoire gallery should use normalized parent attachments");
+assert.match(profileMaterialsModuleSource, /function GrimoirePhotoTile[\s\S]*setPhotoFailed\(true\)/, "A failed image should update only its individual photo tile");
+assert.match(profileMaterialsModuleSource, /<GrimoirePhotoGallery material=\{material\} \/>/, "A failed gallery photo must not discard sibling attachments");
+assert.doesNotMatch(profileMaterialsModuleSource, /galleryMaterial = previewFailed/, "Do not clear all attachment metadata on one photo error");
 assert.match(profileMaterialsModuleSource, /buildGrimoireBatchUploadPayload\(\{[\s\S]*uploadedFiles,[\s\S]*description:\s*cleanDescription/, "composer should persist multi-photo attachments under one parent material");
 assert.doesNotMatch(profileMaterialsModuleSource, /const records = selectedFiles\.length \? selectedFiles : \[null\]/, "composer must not create one parent material per selected file");
 assert.match(profileLitePageSource, /buildGrimoireBatchUploadPayload\(\{[\s\S]*uploadedFiles,[\s\S]*taxonomy:\s*normalizeGrimoireTaxonomy\(\{\}\)/, "bulk Grimoire upload should persist selected files as one parent attachment batch");
