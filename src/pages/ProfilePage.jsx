@@ -3624,7 +3624,7 @@ const resourceComparisonPanel = (
 
               <div className={`powerPlacePrintArea field-layout-${mandalaFieldLayout}`}>
                 <div className={`powerMandalaPanel field-layout-${mandalaFieldLayout} ${selectedOuterCoverClass}`} style={selectedOuterCoverStyle}>
-                  <div className="powerPlaceMentalicaBrand" aria-label="Бренд Mentalica">Mentalica</div>
+                  <div className="powerPlaceMentalicaBrand" aria-hidden="true">Mentalica</div>
                   {resourceComparisonMode === "client_photo" ? (
                     <div className="powerPhotoOnlyFrame">
                       {renderCenterPhotoWithMode("powerCenterPhoto photoOnly")}
@@ -3633,9 +3633,7 @@ const resourceComparisonPanel = (
                   ) : constructorType === "client" ? (
                     <div className={`powerMandala geometry-${powerSourceCount} ${selectedCoverClass}`} style={selectedCoverStyle}>
                       {renderCenterPhotoWithMode("powerCenterPhoto")}
-                      <div className="powerMandalaBase">
-                        <span>мандала места силы</span>
-                      </div>
+                      <div className="powerMandalaBase" aria-hidden="true" />
                       {Array.from({ length: powerSourceCount }, (_, index) => {
                         const slotId = `source-${index + 1}`;
                         const sourceImage = objectImages[slotId];
@@ -3679,9 +3677,7 @@ const resourceComparisonPanel = (
                         })}
                       </div>
                       {renderCenterPhotoWithMode("altarCenterPhoto")}
-                      <div className="altarMandalaBase">
-                        <span>мандала места силы</span>
-                      </div>
+                      <div className="altarMandalaBase" aria-hidden="true" />
                       <div className="altarBottomSupports" aria-label="Нижние опоры алтаря">
                         {[1, 2].map((number) => {
                           const slotId = `altar-support-${number}`;
@@ -3737,9 +3733,7 @@ const resourceComparisonPanel = (
                     <>
                       <div className={`zodiacMandalaSheet zodiac-${zodiacVisibleCount} ${isZodiacPlusVariant(zodiacVariant, zodiacVisibleCount) ? `zodiac-plus-${zodiacVisibleCount}` : ""} ${selectedCoverClass}`} style={selectedCoverStyle}>
                         {renderCenterPhotoWithMode("zodiacCenterPhoto")}
-                        <div className="zodiacClockFace" aria-hidden="true">
-                          <span>ЗОДИАК</span>
-                        </div>
+                        <div className="zodiacClockFace" aria-hidden="true" />
                         {ZODIAC_SIGNS.slice(0, isZodiacPlusVariant(zodiacVariant, zodiacVisibleCount) ? 8 : zodiacVisibleCount).map((sign, index) => {
                           const slotId = `zodiac-${index + 1}`;
                           const slotImage = objectImages[slotId];

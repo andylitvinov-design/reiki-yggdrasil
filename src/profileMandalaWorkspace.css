@@ -1541,12 +1541,12 @@
   bottom: clamp(12px, 2.8vw, 24px);
   z-index: 30;
   pointer-events: none;
-  color: rgba(116, 84, 57, 0.82);
-  font-size: clamp(11px, 1.8vw, 14px);
-  font-weight: 900;
-  letter-spacing: 0;
+  color: rgba(116, 84, 57, 0.32);
+  font-size: clamp(10px, 1.65vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
   line-height: 1;
-  text-shadow: 0 1px 8px rgba(255, 248, 232, 0.8);
+  text-shadow: 0 1px 3px rgba(255, 248, 232, 0.25);
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }

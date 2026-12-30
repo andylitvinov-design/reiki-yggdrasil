@@ -176,7 +176,7 @@ assert.ok(
 // ─── Power Place brand mark: constructor labels stay out of substrate/PDF ────
 
 assert.ok(
-  moduleBaseSource.includes('<div className="powerPlaceMentalicaBrand" aria-label="Бренд Mentalica">Mentalica</div>'),
+  moduleBaseSource.includes('<div className="powerPlaceMentalicaBrand" aria-hidden="true">Mentalica</div>'),
   "constructor preview panel must render the Mentalica brand mark inside the substrate"
 );
 
@@ -205,7 +205,7 @@ assert.doesNotMatch(
 );
 
 assert.ok(
-  legacyProfileSource.includes('<div className="powerPlaceMentalicaBrand" aria-label="Бренд Mentalica">Mentalica</div>') &&
+  legacyProfileSource.includes('<div className="powerPlaceMentalicaBrand" aria-hidden="true">Mentalica</div>') &&
     legacyProfileSource.includes("<p><b>Бренд:</b> Mentalica</p>"),
   "legacy ProfilePage preview/export must use Mentalica instead of constructor labels"
 );
@@ -215,6 +215,22 @@ assert.doesNotMatch(
   /<div className="powerPrintMeta">[\s\S]*?constructorTypeLabel\(constructorType\)[\s\S]*?<\/div>/,
   "legacy ProfilePage substrate must not render constructor labels in powerPrintMeta"
 );
+
+// Every constructor shares one decorative brand mark on the printed panel.
+for (const [name, source] of [["lite", moduleBaseSource], ["legacy", legacyProfileSource]]) {
+  assert.equal((source.match(/className="powerPlaceMentalicaBrand"/g) || []).length, 1,
+    `${name} preview must have exactly one shared watermark`);
+  assert.doesNotMatch(source, /<span>ЗОДИАК<\/span>|<span>мандала места силы<\/span>/,
+    `${name} constructor substrates must not contain format words`);
+  assert.match(source, /<div className="zodiacClockFace" aria-hidden="true" \/>/,
+    `${name} must retain the zodiac guide without text`);
+}
+const watermarkStyle = cssSource.match(/\.powerPlaceMentalicaBrand\s*\{([^}]+)\}/)?.[1] ?? "";
+for (const declaration of ["position: absolute", "pointer-events: none", "left: clamp(", "bottom: clamp(", "letter-spacing: 0.12em", "print-color-adjust: exact"]) {
+  assert.ok(watermarkStyle.includes(declaration), `watermark should preserve ${declaration}`);
+}
+assert.match(watermarkStyle, /color: rgba\(116, 84, 57, 0\.32\)/,
+  "watermark should use the intended low-opacity warm brown");
 
 // ─── Dynamic style: center photos preserve source proportions ────────────────
 
